@@ -21,6 +21,18 @@
                 border: 1px solid rgba(140, 150, 180, .35);
             }
             #annotation-import::backdrop { background: rgba(9, 13, 29, .75); }
+            #annotation-file {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                opacity: 0;
+                cursor: pointer;
+            }
+            #annotation-file-picker:focus-within {
+                outline: 2px solid var(--admin-focus, currentColor);
+                outline-offset: 2px;
+            }
         </style>
         <dialog id="annotation-import" aria-labelledby="annotation-import-title" class="bg-white dark:bg-base-900 dark:text-font-default-dark p-6 rounded-default shadow-lg">
             <h2 id="annotation-import-title" class="font-semibold text-xl">Importar anotações</h2>
@@ -28,7 +40,13 @@
             <form method="post" action="{% url 'admin:propositions_propositionannotation_import' %}" enctype="multipart/form-data" class="mt-5">
                 {% csrf_token %}
                 <label for="annotation-file" class="block font-medium text-sm">Arquivo CSV ou XLSX (até 5 MB)</label>
-                <input id="annotation-file" name="file" type="file" accept=".csv,.xlsx" required class="block mt-2 w-full text-sm">
+                <div class="flex flex-wrap items-center gap-3 mt-2">
+                    <label id="annotation-file-picker" class="relative border border-base-300 cursor-pointer font-medium px-4 py-2 rounded-default text-sm">
+                        Selecionar arquivo
+                        <input id="annotation-file" name="file" type="file" accept=".csv,.xlsx" required aria-describedby="annotation-selected-file">
+                    </label>
+                    <span id="annotation-selected-file" role="status" class="break-all text-base-500 dark:text-base-300 text-sm">Nenhum arquivo selecionado</span>
+                </div>
                 <a href="{% url 'admin:propositions_propositionannotation_template' %}" class="block mt-4 text-primary-600 underline">Baixar planilha modelo vazia (.xlsx)</a>
                 <div class="flex gap-3 justify-end mt-6">
                     <button type="button" id="close-annotation-import" class="border border-base-300 px-3 py-2 rounded-default text-sm">Cancelar</button>
@@ -40,6 +58,9 @@
             const dialog = document.getElementById("annotation-import");
             document.getElementById("open-annotation-import").addEventListener("click", () => dialog.showModal());
             document.getElementById("close-annotation-import").addEventListener("click", () => dialog.close());
+            document.getElementById("annotation-file").addEventListener("change", (event) => {
+                document.getElementById("annotation-selected-file").textContent = event.target.files[0]?.name || "Nenhum arquivo selecionado";
+            });
         </script>
     {% endif %}
 {% endblock %}
