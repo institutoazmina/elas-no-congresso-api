@@ -124,6 +124,30 @@ anotações, com busca por número, ementa e palavras-chave.
   correspondência. Excluir uma anotação também invalida o cache do painel.
 - A coleta não altera `is_approved` nem anotações.
 
+### Importar anotações
+
+Na lista de **Anotações de proposições**, clique em **Importar anotações**.
+No diálogo, baixe a planilha modelo vazia (.xlsx) para enviar às organizações,
+ou escolha um CSV UTF-8 / XLSX preenchido (até 5 MB e 1.000 linhas).
+A planilha mantém as oito colunas do consolidado do Comitê de Validação
+(`id`, `nome`, `codTipo`, `ano`, `ementa`, `avaliadora`, `comiteAnalise`,
+`comiteComentario`) e acrescenta `categoria`. Preencha `categoria` com o nome
+da categoria exibido no gerenciador (por exemplo, `Saúde`) ou seu código
+(`saude`). Arquivos antigos de oito colunas são aceitos quando já existe
+**uma única categoria** para aquela proposição e avaliadora.
+
+- `id` é o identificador externo de uma proposição da **Câmara já cadastrada**;
+  as demais colunas descritivas não alteram a proposição. `comiteAnalise`
+  aceita `Favorável` ou `Desfavorável`. `avaliadora` vazia usa
+  `Comitê de Validação`, como no consolidado de referência.
+- A importação é integral: qualquer linha inválida bloqueia o arquivo inteiro
+  e a mensagem informa o número da linha. Anotações iguais já existentes
+  são ignoradas; avaliações ou comentários distintos do mesmo projeto são
+  preservados como anotações separadas. O resultado informa quantas linhas
+  foram importadas ou ignoradas.
+- Somente quem pode adicionar anotações pode importar e baixar o modelo.
+  O upload não altera as proposições.
+
 ## Ações específicas
 
 | Tela | Ação | Efeito |

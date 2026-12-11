@@ -32,6 +32,7 @@ dependencies = [
     "email-validator>=2.3.0",
     "python-substack==0.9.1",
     "markdown-it-py>=3,<5",
+    "openpyxl>=3.1,<4",
     "fonttools>=4.67.0",
     "django-unfold-markdown==0.1.2",
     "striprtf>=0.0.34",

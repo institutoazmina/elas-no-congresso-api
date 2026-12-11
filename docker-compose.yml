@@ -133,7 +133,7 @@ services:
     command: celery -A config beat -l info --scheduler django_celery_beat.schedulers:DatabaseScheduler
 
   ministack:
-    image: nahuelnucera/ministack
+    image: ministackorg/ministack:1.5.44
     container_name: elas-ministack
     ports:
       - "127.0.0.1:4566:4566"
@@ -144,7 +144,7 @@ services:
     volumes:
       - ministackdata:/data
     healthcheck:
-      test: ["CMD-SHELL", "curl -sf http://localhost:4566/_localstack/health || exit 1"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:4566/_localstack/health')"]
       interval: 5s
       timeout: 3s
       retries: 10

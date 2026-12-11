@@ -5,6 +5,18 @@ from django.core.exceptions import ValidationError
 from unfold.widgets import UnfoldAdminTextareaWidget
 
 
+class AnnotationUploadForm(forms.Form):
+    file = forms.FileField(label="Planilha", widget=forms.FileInput(attrs={"accept": ".csv,.xlsx"}))
+
+    def clean_file(self):
+        upload = self.cleaned_data["file"]
+        if not upload.name.lower().endswith((".csv", ".xlsx")):
+            raise ValidationError("Envie um arquivo CSV ou XLSX.")
+        if upload.size > 5 * 1024 * 1024:
+            raise ValidationError("O arquivo deve ter no máximo 5 MB.")
+        return upload
+
+
 def parse_proposition_link(url):
     try:
         parsed = urlsplit(url)
