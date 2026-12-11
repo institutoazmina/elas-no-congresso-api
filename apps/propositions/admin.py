@@ -1,19 +1,24 @@
+from io import BytesIO
+
 from django.contrib import admin, messages
 from django.contrib.admin.utils import NestedObjects, quote
 from django.core.exceptions import PermissionDenied
 from django.db import router
 from django.db.models import QuerySet
+from django.http import HttpResponse
 from django.shortcuts import redirect
 from django.template.response import TemplateResponse
 from django.urls import NoReverseMatch, path, reverse
 from django.utils.html import format_html
 from django.utils.text import capfirst
+from openpyxl import Workbook
 from unfold.admin import ModelAdmin, TabularInline
 
 from apps.ingestion.sync import enqueue_manual_links
 
 from .admin_cache import ActivityCacheAdminMixin
-from .admin_forms import PropositionLinksForm
+from .admin_forms import AnnotationUploadForm, PropositionLinksForm
+from .annotation_import import CATEGORY_HEADER, HEADERS, import_annotations
 from .models import (
     AssessmentOrganization,
     ClassificationRequest,
@@ -277,6 +282,7 @@ class AssessmentOrganizationAdmin(ActivityCacheAdminMixin, ModelAdmin):
 
 @admin.register(PropositionAnnotation)
 class PropositionAnnotationAdmin(ModelAdmin):
+    change_list_template = "admin/propositions/propositionannotation/change_list.html"
     list_display = [
         "proposition",
         "organization",
@@ -299,3 +305,57 @@ class PropositionAnnotationAdmin(ModelAdmin):
     autocomplete_fields = ["proposition", "organization"]
     # `legacy_theme` é o tema livre da planilha: consultável, nunca editável.
     readonly_fields = ["legacy_theme", "created_at", "updated_at"]
+
+    def get_urls(self):
+        return [
+            path(
+                "import/",
+                self.admin_site.admin_view(self.import_file),
+                name="propositions_propositionannotation_import",
+            ),
+            path(
+                "modelo/",
+                self.admin_site.admin_view(self.download_template),
+                name="propositions_propositionannotation_template",
+            ),
+        ] + super().get_urls()
+
+    def download_template(self, request):
+        if not self.has_add_permission(request):
+            raise PermissionDenied
+        workbook = Workbook()
+        sheet = workbook.active
+        sheet.title = "Anotações"
+        sheet.append([*HEADERS, CATEGORY_HEADER])
+        sheet.freeze_panes = "A2"
+        for column, width in zip("ABCDEFGHI", (16, 20, 12, 10, 65, 27, 20, 65, 38), strict=True):
+            sheet.column_dimensions[column].width = width
+        output = BytesIO()
+        workbook.save(output)
+        response = HttpResponse(
+            output.getvalue(),
+            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+        response["Content-Disposition"] = 'attachment; filename="modelo-anotacoes.xlsx"'
+        return response
+
+    def import_file(self, request):
+        if not self.has_add_permission(request):
+            raise PermissionDenied
+        if request.method != "POST":
+            return redirect("admin:propositions_propositionannotation_changelist")
+        form = AnnotationUploadForm(request.POST, request.FILES)
+        if form.is_valid():
+            try:
+                created, skipped = import_annotations(form.cleaned_data["file"])
+            except ValueError as exc:
+                self.message_user(request, str(exc), messages.ERROR)
+            else:
+                self.message_user(
+                    request,
+                    f"{created} anotação(ões) importada(s); {skipped} já existente(s).",
+                    messages.SUCCESS,
+                )
+        else:
+            self.message_user(request, form.errors.as_text(), messages.ERROR)
+        return redirect("admin:propositions_propositionannotation_changelist")
