@@ -13,7 +13,7 @@ from testcontainers.core.container import DockerContainer
 def ministack_container():
     from django.conf import settings
 
-    container = DockerContainer("nahuelnucera/ministack").with_exposed_ports(4566)
+    container = DockerContainer("ministackorg/ministack:1.5.44").with_exposed_ports(4566)
     container.start()
     port = container.get_exposed_port(4566)
     endpoint = f"http://localhost:{port}"
