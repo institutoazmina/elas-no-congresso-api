@@ -3,7 +3,7 @@
 A API do Elas no Congresso coleta proposições da Câmara dos Deputados e do
 Senado Federal, filtra as relacionadas a gênero, classifica-as com a QuitérIA,
 publica os dados curados para o site e envia alertas por e-mail. Também prepara
-rascunhos semanais no Substack para revisão editorial.
+rascunhos semanais locais para revisão editorial.
 
 ## Componentes
 
@@ -23,7 +23,6 @@ flowchart LR
     DB[(PostgreSQL 16)]
     R[(Redis: cache e broker)]
     SES[Amazon SES]
-    SUB[Substack: somente rascunhos]
     SITE[Site público]
 
     SITE -->|HTTP /api/v1| WEB
@@ -38,7 +37,6 @@ flowchart LR
     W --> DB
     ML --> DB
     W --> SES
-    W --> SUB
 ```
 
 | Processo | Comando | Função |
@@ -66,7 +64,7 @@ Redis é cache (`django-redis`) e broker; resultados de tarefas ficam no banco
 | `norms` | Normas jurídicas e alterações por proposições |
 | `ingestion` | Clientes das fontes, sincronização, relevância, OCR, versões de conteúdo, backfill de avaliações |
 | `subscriptions` | Inscrições, compilador de critérios, correspondência, resumo diário por e-mail |
-| `newsletters` | Relatório semanal congelado e entrega de rascunho ao Substack |
+| `newsletters` | Relatório semanal congelado e exportação do rascunho local |
 
 ## Ciclo diário
 
@@ -84,7 +82,7 @@ Horários em `America/Sao_Paulo`, conforme `CELERY_BEAT_SCHEDULE`
 
 `recover_pending_content` roda a cada 15 minutos. Com
 `WEEKLY_NEWSLETTER_ENABLED=True`, as segundas-feiras recebem também as tarefas
-do Radar (04:00, 06:35, 06:45 e 07:00). A agenda completa está em
+do Radar (04:00, 06:35 e 06:45). A agenda completa está em
 [operacao.md](operacao.md#agenda-do-celery-beat).
 
 ## Fluxo de dados
@@ -100,7 +98,7 @@ do Radar (04:00, 06:35, 06:45 e 07:00). A agenda completa está em
 5. **Alertas** ([alertas.md](alertas.md)): aprovação, anotação ou classificação
    concluída geram pendências; o resumo diário as envia por SES.
 6. **Radar semanal** ([newsletter.md](newsletter.md)): snapshot congelado vira
-   rascunho no Substack.
+   rascunho local em Markdown e HTML.
 
 ## Regras de domínio transversais
 
@@ -151,5 +149,4 @@ temático: `direitos_sexuais_reprodutivos`, `educacao_cultura`,
   documentos.
 - PyTorch 2.12 (CPU) e Transformers 5.7 para a QuitérIA 2.0.
 - django-anymail com Amazon SES v2; templates MJML compilados no build.
-- `python-substack==0.9.1` isolado por um adaptador somente-rascunho.
 - Deploy com Kamal 2 em imagem distroless.

@@ -273,15 +273,11 @@ CELERY_BEAT_SCHEDULE = {
     },
 }
 
-# Disabled until a draft-only smoke test has passed on the target publication.
+# Disabled by default; the weekly tasks only create local drafts.
 WEEKLY_NEWSLETTER_ENABLED = config("WEEKLY_NEWSLETTER_ENABLED", default=False, cast=bool)
 WEEKLY_NEWSLETTER_BATCH_SIZE = config("WEEKLY_NEWSLETTER_BATCH_SIZE", default=5, cast=int)
 if WEEKLY_NEWSLETTER_BATCH_SIZE < 1:
     raise ValueError("WEEKLY_NEWSLETTER_BATCH_SIZE must be positive")
-SUBSTACK_PUBLICATION_URL = config(
-    "SUBSTACK_PUBLICATION_URL", default="https://elasnocongresso.substack.com"
-)
-SUBSTACK_COOKIES_STRING = config("SUBSTACK_COOKIES_STRING", default="")
 if WEEKLY_NEWSLETTER_ENABLED:
     CELERY_BEAT_SCHEDULE.update(
         {
@@ -296,10 +292,6 @@ if WEEKLY_NEWSLETTER_ENABLED:
             "weekly-newsletter-deliver": {
                 "task": "apps.newsletters.tasks.deliver_weekly_report",
                 "schedule": crontab(day_of_week=1, hour=6, minute=45),
-            },
-            "weekly-newsletter-deadline": {
-                "task": "apps.newsletters.tasks.check_weekly_deadline",
-                "schedule": crontab(day_of_week=1, hour=7, minute=0),
             },
         }
     )

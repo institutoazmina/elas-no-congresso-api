@@ -36,7 +36,7 @@ histórico e link de cancelamento válidos.
 
 O modelo e a API ainda aceitam `weekly` por compatibilidade, mas o fluxo de envio
 seleciona somente `daily`. As tarefas semanais antigas retornam sem enviar e-mail.
-A newsletter do Substack tem outro fluxo e não consome essas inscrições.
+O Radar semanal tem outro fluxo e não consome essas inscrições.
 
 ### Correspondência e envio
 
@@ -102,4 +102,4 @@ Falhas `AnymailError` têm retry com backoff, limitado a cinco retries.
 - [Compilador](../../apps/subscriptions/compiler.py), [documento](../../apps/subscriptions/document_builder.py), [serviço](../../apps/subscriptions/service.py) e [avaliador](../../apps/subscriptions/reference_matcher.py).
 - [Gatilhos](../../apps/propositions/signals.py), [tarefas de envio](../../apps/subscriptions/tasks.py) e [conclusão da IA](../../apps/ingestion/content.py).
 - [Templates](../../apps/subscriptions/emails/README.md), [agenda](../../config/settings/base.py) e [testes de entrega](../../tests/integration/test_alert_delivery.py).
-- [ADR-001: rascunhos do Substack](001-weekly-substack-drafts.md) e [ADR-004: banco](004-estrutura-do-banco.md).
+- [ADR-007: rascunhos locais](007-local-weekly-drafts.md) e [ADR-004: banco](004-estrutura-do-banco.md).

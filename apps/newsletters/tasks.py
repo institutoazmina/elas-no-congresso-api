@@ -7,14 +7,14 @@ from django.utils import timezone
 from .freshness import coverage_complete, source_coverage
 from .models import WeeklyReport
 from .report import REPORT_TZ, reporting_week
-from .service import deliver_report, freeze_report, get_report, publication_url
+from .service import freeze_report, get_report
 
 logger = logging.getLogger(__name__)
 
 
 def current_report():
     start, end = reporting_week(timezone.now().astimezone(REPORT_TZ).date())
-    return WeeklyReport.objects.filter(publication_url=publication_url(), week_start=start).first()
+    return WeeklyReport.objects.filter(publication_url="", week_start=start).first()
 
 
 @shared_task
@@ -46,37 +46,24 @@ def finish_weekly_collection():
             freeze_report(report.pk, True)
 
 
-@shared_task(bind=True, max_retries=2, default_retry_delay=120)
-def deliver_weekly_report(self, report_id=None, manual=False):
+@shared_task
+def deliver_weekly_report(report_id=None, manual=False):
+    # Keep the task name for queued jobs and persisted Beat schedules from older deployments.
     if not settings.WEEKLY_NEWSLETTER_ENABLED and not manual:
         return
     report = current_report() if report_id is None else WeeklyReport.objects.get(pk=report_id)
     if not report:
-        logger.error("Weekly newsletter missing preparation; exporting available data")
+        logger.warning("Weekly report missing preparation; creating local draft")
         start, end = reporting_week(timezone.now().astimezone(REPORT_TZ).date())
         report = get_report(start, end)
     if report.status == WeeklyReport.Status.COLLECTING:
         report.collection = source_coverage(report.week_start, report.week_end)
         report.save(update_fields=["collection", "updated_at"])
         report = freeze_report(report.pk, coverage_complete(report.collection))
-    if not report.is_complete:
-        logger.error(
-            "Weekly report %s blocked: incomplete daily source coverage; export preserved",
-            report.pk,
-        )
-        return {"id": report.pk, "status": report.status, "blocked": True}
-    result = deliver_report(report.pk)
-    if result.status == WeeklyReport.Status.FAILED and self.request.retries < self.max_retries:
-        raise self.retry(args=[report.pk], kwargs={"manual": manual})
-    return {"id": result.pk, "status": result.status}
+    return {"id": report.pk, "status": report.status}
 
 
 @shared_task
 def check_weekly_deadline():
-    if not settings.WEEKLY_NEWSLETTER_ENABLED:
-        return
-    report = current_report()
-    if not report or report.status != WeeklyReport.Status.DELIVERED:
-        if report:
-            WeeklyReport.objects.filter(pk=report.pk).update(deadline_missed=True)
-        logger.error("Weekly newsletter not delivered by Monday 07:00")
+    # No delivery deadline for local drafts; retain the task for queued jobs.
+    return None

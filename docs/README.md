@@ -15,7 +15,7 @@ migrações aplicadas, configuração ou execução bem-sucedida em produção.
 | [Banco de dados](banco-de-dados.md) | Inventário de models, restrições e extensões |
 | [Ingestão e QuitérIA](ingestao.md) | Pipeline, comandos `ingestion_sync` e `classification_backfill`, enriquecimento de parlamentares |
 | [Alertas por e-mail](alertas.md) | Inscrição, critérios (AST), correspondência, resumo diário |
-| [Radar semanal no Substack](newsletter.md) | Agenda, status, comando `weekly_newsletter`, recuperação |
+| [Radar semanal](newsletter.md) | Rascunhos locais, agenda e comando `weekly_newsletter` |
 | [Admin](admin.md) | Curadoria, CMS do site e ações administrativas |
 | [Deploy e operação](operacao.md) | Imagem Docker, Kamal, workflows, agenda do Beat, checklist de incidentes |
 
@@ -30,7 +30,8 @@ ADRs consolidadas em 08/10/2026 a partir do código e das migrações versionada
 | [004](decisions/004-estrutura-do-banco.md) | Estrutura do banco | Implementada |
 | [005](decisions/005-sistema-de-alertas.md) | Sistema de alertas | Implementada |
 | [006](decisions/006-cms-do-site.md) | CMS do site no admin | Implementada para alertas, reportagens, atividade legislativa e IA Feminista |
-| [001](decisions/001-weekly-substack-drafts.md) | Geração do rascunho do Substack | Implementada; agenda desativada por padrão |
+| [001](decisions/001-weekly-substack-drafts.md) | Geração do rascunho do Substack | Substituída pela ADR-007 |
+| [007](decisions/007-local-weekly-drafts.md) | Rascunhos semanais locais | Implementada; agenda desativada por padrão |
 | [002](decisions/002-daily-ingestion-content-versions.md) | Ingestão dos raspadores e análise local de IA | Implementada |
 
 As ADRs 001 e 002 mantêm seus identificadores. A decisão de projeção de leitura

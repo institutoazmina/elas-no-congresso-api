@@ -46,8 +46,7 @@ Configuração em `config/deploy.yml`; segredos lidos por nome em `.kamal/secret
   - Valores repassados das variáveis do repositório: taxa de trace, horário do
     resumo, limite de backfill e as variáveis da newsletter.
 - **Segredos:** `SECRET_KEY`, `POSTGRES_HOST/PORT/DB/USER/PASSWORD`,
-  `ALLOWED_HOSTS`, `SITE_BASE_URL`. `SUBSTACK_COOKIES_STRING` só entra quando a
-  newsletter está ligada ou o cookie está definido; `SITE_DEPLOY_GITHUB_TOKEN` e
+  `ALLOWED_HOSTS`, `SITE_BASE_URL`. `SITE_DEPLOY_GITHUB_TOKEN` e
   `CMS_CLOUDFRONT_DISTRIBUTION_ID`, quando definidos.
 - **E-mail:** o app não recebe chaves AWS; o SES usa a IAM role da instância.
 
@@ -71,8 +70,8 @@ Etapas:
 
 | Tipo | Itens |
 | --- | --- |
-| Segredos do GitHub | `DEPLOY_HOST`, `SSH_PRIVATE_KEY`, `SECRET_KEY`, `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `ALLOWED_HOSTS`, `SITE_BASE_URL`, `SUBSTACK_COOKIES_STRING`, `SITE_DEPLOY_GITHUB_TOKEN`, `CMS_CLOUDFRONT_DISTRIBUTION_ID`; `GITHUB_TOKEN` autentica no GHCR |
-| Variáveis do repositório | `ACTIVITY_EXPLORER_TRACE_SAMPLE_RATE`, `WEEKLY_NEWSLETTER_ENABLED`, `WEEKLY_NEWSLETTER_BATCH_SIZE`, `CLASSIFICATION_BACKFILL_DAILY_LIMIT`, `SUBSTACK_PUBLICATION_URL` |
+| Segredos do GitHub | `DEPLOY_HOST`, `SSH_PRIVATE_KEY`, `SECRET_KEY`, `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `ALLOWED_HOSTS`, `SITE_BASE_URL`, `SITE_DEPLOY_GITHUB_TOKEN`, `CMS_CLOUDFRONT_DISTRIBUTION_ID`; `GITHUB_TOKEN` autentica no GHCR |
+| Variáveis do repositório | `ACTIVITY_EXPLORER_TRACE_SAMPLE_RATE`, `WEEKLY_NEWSLETTER_ENABLED`, `WEEKLY_NEWSLETTER_BATCH_SIZE`, `CLASSIFICATION_BACKFILL_DAILY_LIMIT` |
 
 ## Workflows operacionais
 
@@ -107,7 +106,7 @@ Horários em `America/Sao_Paulo`.
 | 06:45 | `backfill-missing-evaluations-daily` | `backfill_missing_evaluations` | celery |
 | a cada 15 min | `recover-content-work` | `recover_pending_content` | celery |
 | `DAILY_DIGEST_TIME` (09:00) | `daily-digest` | `send_daily_digest` | celery |
-| seg 04:00 / 06:35 / 06:45 / 07:00 | tarefas semanais | só com `WEEKLY_NEWSLETTER_ENABLED` | celery |
+| seg 04:00 / 06:35 / 06:45 | tarefas semanais | só com `WEEKLY_NEWSLETTER_ENABLED` | celery |
 
 A entrada das 06:30 tem nome legado, mas executa a reconciliação. Tarefas de
 documento e classificação são enfileiradas em `ml` por essas rotinas.
@@ -131,7 +130,5 @@ documento e classificação são enfileiradas em `ml` por essas rotinas.
 | Lacuna longa no Senado | `covered_until` com mais de 30 dias | `--mode catchup` |
 | Proposições sem avaliação | `classification_backfill --mode status`; worker `ml` ativo | `--mode queue` ou `retry` |
 | Resumo diário não saiu | Pendências no admin; logs `AnymailError`; SES fora do sandbox | Corrigir SES; pendências são preservadas |
-| Radar `auth_required` | `weekly_newsletter --check-auth` | Renovar `SUBSTACK_COOKIES_STRING` e redeployar |
-| Radar `uncertain` | Procurar o título no Substack | `--report-id N --attach-draft-id ID --deliver` |
-| Radar bloqueado por cobertura | `collection` do relatório no admin | Regularizar a ingestão ou usar `--allow-incomplete` |
+| Radar com cobertura incompleta | `collection` do relatório no admin | Regularizar a ingestão; revisar o aviso no rascunho local |
 | Painel defasado após edição | Alteração fora dos sinais de invalidação | Aguardar 5 min ou salvar a proposição |

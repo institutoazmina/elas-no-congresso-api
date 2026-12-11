@@ -31,7 +31,7 @@ Separar o domínio nos seguintes conjuntos:
 | `norms` | Normas e vínculos de alteração por proposições |
 | `ingestion` | Termos de relevância, execuções, itens e checkpoints de cobertura |
 | `subscriptions` | Inscrições, pendências e registros de entrega |
-| `newsletters` | Relatório congelado e estado da entrega do rascunho |
+| `newsletters` | Relatório congelado, Markdown e HTML do rascunho local (campos históricos de entrega preservados) |
 
 As tabelas de autenticação, administração e Celery complementam o domínio. Uma
 tabela existente não comprova que sua coleta esteja implementada ou preenchida.

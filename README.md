@@ -19,11 +19,11 @@ flowchart LR
     W --> DB
     W --> S[Amazon SES ou MiniStack local]
     W --> M[QuitérIA local na fila ML]
-    W --> D[Substack: somente rascunhos]
+    W --> D[(Radar semanal: rascunhos locais)]
 ```
 
 As [decisões de arquitetura](docs/README.md) documentam a estrutura do banco,
-os alertas, os rascunhos do Substack e a ingestão com análise local de IA.
+os alertas, os rascunhos locais do Radar e a ingestão com análise local de IA.
 
 ## Pré-requisitos
 
@@ -201,7 +201,7 @@ precisa poder criar bancos de teste e as extensões usadas pelas migrações.
 
 ## Deploy
 
-O [Radar semanal no Substack](docs/decisions/001-weekly-substack-drafts.md) prepara rascunhos para revisão
+O [Radar semanal](docs/newsletter.md) prepara rascunhos locais para revisão
 humana, com LEGENDA, destaques e Radars por casa. Está desativado por padrão e
 nunca publica ou envia e-mails.
 

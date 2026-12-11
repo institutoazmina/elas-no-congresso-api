@@ -92,7 +92,7 @@ As tabelas de `activity` não têm coleta implementada.
 | `PendingAlert` | Correspondência aguardando o resumo | único `(subscription, proposition)` |
 | `AlertDelivery` | Proposição já enviada | único `(subscription, proposition)` |
 | `DailyDigestDelivery` | Resumo por endereço/dia | único `(email, delivery_date)` |
-| `WeeklyReport` | Relatório congelado e estado da entrega | único `(publication_url, week_start)` |
+| `WeeklyReport` | Rascunho local congelado; campos históricos de entrega preservados | único `(publication_url, week_start)` |
 
 ## Enums (`apps/core/enums.py`)
 

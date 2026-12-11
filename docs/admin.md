@@ -154,7 +154,7 @@ da categoria exibido no gerenciador (por exemplo, `Saúde`) ou seu código
 | --- | --- | --- |
 | Parlamentares | Botão **Atualizar perfis** (`enrich-profiles/`) | Pede confirmação e enfileira `enrich_parliamentarian_profiles` |
 | Inscrições (ativa) | **Enviar alerta de teste** (`<id>/send-test-alert/`) | Ver [alertas.md](alertas.md#alerta-de-teste-no-admin) |
-| Relatórios semanais | Exportar Markdown/HTML; **Repetir/reconciliar entrega** | Ver [newsletter.md](newsletter.md#admin) |
+| Relatórios semanais | Consultar rascunhos locais e exportar Markdown/HTML | Ver [newsletter.md](newsletter.md#workflow-e-admin) |
 
 Templates em `templates/admin/legislatures/parliamentarian/` e
 `templates/admin/subscriptions/subscription/`.
