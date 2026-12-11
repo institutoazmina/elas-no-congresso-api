@@ -67,7 +67,7 @@ def import_annotations(upload):
             for number, row in enumerate(reader, start=2):
                 if number > MAX_ROWS + 1:
                     raise ValueError(f"Envie no máximo {MAX_ROWS} linhas por arquivo.")
-                if None in row:
+                if None in row or any(value is None for value in row.values()):
                     raise ValueError(f"Linha {number}: número de colunas inválido.")
                 if any(value and value.strip() for value in row.values()):
                     rows.append((number, row))
@@ -115,7 +115,7 @@ def import_annotations(upload):
                 annotation.proposition_id,
                 name,
                 annotation.is_favorable,
-                annotation.comments or "",
+                annotation.comments.strip() if annotation.comments else "",
                 annotation.category,
             )
         )

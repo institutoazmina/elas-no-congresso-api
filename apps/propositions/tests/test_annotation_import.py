@@ -169,6 +169,36 @@ def test_invalid_row_rejects_whole_upload_with_row_number(admin_client, proposit
     assert AssessmentOrganization.objects.count() == 0
 
 
+def test_csv_row_with_missing_column_is_reported_instead_of_crashing(admin_client, proposition):
+    organization = AssessmentOrganization.objects.create(name="Comitê de Validação")
+    PropositionAnnotation.objects.create(
+        proposition=proposition, organization=organization, category="saude"
+    )
+    response = admin_client.post(
+        reverse(UPLOAD),
+        {"file": sheet(row()[:-1])},
+        follow=True,
+    )
+    assert response.status_code == 200
+    assert "Linha 2: número de colunas inválido" in response.content.decode()
+    assert PropositionAnnotation.objects.count() == 1
+
+
+def test_existing_comment_whitespace_does_not_create_duplicate(admin_client, proposition):
+    organization = AssessmentOrganization.objects.create(name="Comitê de Validação")
+    PropositionAnnotation.objects.create(
+        proposition=proposition,
+        organization=organization,
+        is_favorable=False,
+        comments=" Parecer ",
+        category="saude",
+    )
+    response = admin_client.post(reverse(UPLOAD), {"file": sheet(row())}, follow=True)
+    assert response.status_code == 200
+    assert "0 anotação(ões) importada(s); 1 já existente(s)." in response.content.decode()
+    assert PropositionAnnotation.objects.count() == 1
+
+
 def test_category_is_required_for_new_organization(admin_client, proposition):
     response = admin_client.post(reverse(UPLOAD), {"file": sheet(row())}, follow=True)
     assert "Linha 2: informe categoria" in response.content.decode()
