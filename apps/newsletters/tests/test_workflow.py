@@ -73,25 +73,24 @@ def test_database_snapshot_includes_unapproved_and_morning_additions(clock, monk
     tasks.finish_weekly_collection()
     report = WeeklyReport.objects.get(pk=report_id)
     assert report.is_complete
+    assert report.status == WeeklyReport.Status.READY
+    assert report.markdown and report.html
     assert all(item["ok"] for item in report.collection["discovery"].values())
     assert {entry["id"] for entry in report.snapshot} == {first.pk, second.pk}
 
 
 @pytest.mark.django_db
-def test_incomplete_coverage_blocks_delivery_and_preserves_export(clock, monkeypatch):
+def test_incomplete_coverage_still_creates_local_draft(clock):
     prop()
     report_id = tasks.prepare_weekly_report()
-    delivery = Mock()
-    monkeypatch.setattr(tasks, "deliver_report", delivery)
     result = tasks.deliver_weekly_report(report_id)
-    assert result["blocked"]
-    delivery.assert_not_called()
+    assert result["status"] == WeeklyReport.Status.READY
     report = WeeklyReport.objects.get(pk=report_id)
     assert not report.is_complete
     assert "Coleta incompleta" in report.markdown
-    tasks.check_weekly_deadline()
-    report.refresh_from_db()
-    assert report.deadline_missed
+    assert report.html and report.snapshot
+    assert not report.draft_url and report.delivered_at is None
+    assert report.deadline_missed is False
 
 
 @pytest.mark.django_db
@@ -148,20 +147,10 @@ def test_manual_period_includes_both_tuesdays_and_reuses_frozen_report(monkeypat
     refresh = Mock(side_effect=lambda ids: {str(pk): "ok" for pk in ids})
     monkeypatch.setattr(f"{command_module}.refresh_batch", refresh)
 
-    def mark_delivered(pk):
-        report = WeeklyReport.objects.get(pk=pk)
-        report.status = WeeklyReport.Status.DELIVERED
-        report.draft_url = "https://elasnocongresso.substack.com/publish/post/123"
-        report.save()
-        return report
-
-    delivery = Mock(side_effect=mark_delivered)
-    monkeypatch.setattr(f"{command_module}.deliver_report", delivery)
     args = {
         "start_date": date(2026, 9, 29),
         "end_date": date(2026, 10, 6),
         "refresh": True,
-        "deliver": True,
     }
     output = StringIO()
     call_command("weekly_newsletter", **args, stdout=output)
@@ -170,7 +159,10 @@ def test_manual_period_includes_both_tuesdays_and_reuses_frozen_report(monkeypat
     assert report.title.endswith("29/09/2026 a 06/10/2026")
     assert report.is_complete
     assert {entry["id"] for entry in report.snapshot} == {start.pk, end.pk}
-    assert report.draft_url in output.getvalue()
+    assert report.status == WeeklyReport.Status.READY
+    assert report.publication_url == ""
+    assert not report.draft_url
+    assert f"Relatório {report.pk}" in output.getvalue()
     assert "2 proposições; coleta completa" in output.getvalue()
     refresh.reset_mock()
     call_command("weekly_newsletter", **args, stdout=StringIO())
@@ -202,21 +194,15 @@ def test_invalid_dates_fail_before_external_calls_or_database_writes(monkeypatch
 
 
 @pytest.mark.django_db
-def test_same_start_with_different_end_is_rejected_without_delivery(monkeypatch):
+def test_same_start_with_different_end_is_rejected(monkeypatch):
     monkeypatch.setattr(timezone, "now", lambda: datetime(2026, 10, 6, 13, tzinfo=REPORT_TZ))
     original = get_report(date(2026, 9, 29), date(2026, 10, 6))
-    delivery = Mock()
-    monkeypatch.setattr(
-        "apps.newsletters.management.commands.weekly_newsletter.deliver_report", delivery
-    )
     with pytest.raises(CommandError, match="outra data final"):
         call_command(
             "weekly_newsletter",
             start_date=date(2026, 9, 29),
             end_date=date(2026, 10, 6),
-            deliver=True,
         )
-    delivery.assert_not_called()
     original.refresh_from_db()
     assert original.week_end == date(2026, 10, 6)
     assert WeeklyReport.objects.count() == 1
@@ -237,7 +223,7 @@ def test_staff_export_requires_model_permission(client):
 
 
 @pytest.mark.django_db
-def test_database_enforces_one_report_per_publication_week():
+def test_database_enforces_one_local_report_per_week():
     report = get_report(date(2026, 9, 28), date(2026, 10, 5))
     with pytest.raises(IntegrityError), transaction.atomic():
         WeeklyReport.objects.create(
@@ -249,15 +235,32 @@ def test_database_enforces_one_report_per_publication_week():
 
 
 @pytest.mark.django_db
-def test_disable_stops_queued_automatic_deliveries_but_allows_manual(monkeypatch, settings):
+def test_disable_stops_queued_automatic_drafts_but_allows_manual(settings):
     settings.WEEKLY_NEWSLETTER_ENABLED = False
-    report = freeze_report(get_report(date(2026, 9, 28), date(2026, 10, 5)).pk, True)
-    deliver = Mock(return_value=report)
-    monkeypatch.setattr(tasks, "deliver_report", deliver)
-    tasks.deliver_weekly_report(report.pk)
-    deliver.assert_not_called()
-    tasks.deliver_weekly_report(report.pk, manual=True)
-    deliver.assert_called_once_with(report.pk)
+    report = get_report(date(2026, 9, 28), date(2026, 10, 5))
+    assert tasks.deliver_weekly_report(report.pk) is None
+    result = tasks.deliver_weekly_report(report.pk, manual=True)
+    assert result["status"] == WeeklyReport.Status.READY
+    report.refresh_from_db()
+    assert report.markdown
+
+
+@pytest.mark.django_db
+def test_historical_remote_report_is_preserved_when_creating_local_draft():
+    start, end = date(2026, 9, 28), date(2026, 10, 5)
+    old = WeeklyReport.objects.create(
+        publication_url="https://legacy.example",
+        week_start=start,
+        week_end=end,
+        title="Legacy draft",
+        status=WeeklyReport.Status.DELIVERED,
+        draft_id=123,
+    )
+    local = get_report(start, end)
+    assert local.pk != old.pk
+    assert get_report(start, end).pk == local.pk
+    old.refresh_from_db()
+    assert old.draft_id == 123 and old.status == WeeklyReport.Status.DELIVERED
 
 
 @pytest.mark.django_db

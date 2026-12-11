@@ -93,10 +93,8 @@ Constantes sem variável: `QUITERIA_MODEL_ID="azmina/quiteria-2.0"`,
 
 | Variável | Padrão | Uso |
 | --- | --- | --- |
-| `WEEKLY_NEWSLETTER_ENABLED` | `False` | Registra as quatro tarefas de segunda-feira no Beat e libera as tarefas automáticas |
+| `WEEKLY_NEWSLETTER_ENABLED` | `False` | Registra as três tarefas de segunda-feira no Beat e libera as tarefas automáticas |
 | `WEEKLY_NEWSLETTER_BATCH_SIZE` | `5` | Lote do `--refresh` (≥ 1) |
-| `SUBSTACK_PUBLICATION_URL` | `https://elasnocongresso.substack.com` | Origem HTTPS da publicação, sem caminho |
-| `SUBSTACK_COOKIES_STRING` | vazio | Cabeçalho `Cookie` completo de uma sessão autorizada; segredo |
 
 ### CMS do site
 

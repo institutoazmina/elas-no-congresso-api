@@ -8,27 +8,16 @@ from apps.newsletters.collection import refresh_batch
 from apps.newsletters.freshness import coverage_complete, source_coverage
 from apps.newsletters.models import WeeklyReport
 from apps.newsletters.report import REPORT_TZ, build_snapshot, render, reporting_week
-from apps.newsletters.service import deliver_report, freeze_report, get_report
-from apps.newsletters.substack import AuthenticationRequiredError, DraftOnlyClient
+from apps.newsletters.service import freeze_report, get_report
 from apps.propositions.models import Proposition
 
 
 class Command(BaseCommand):
-    help = "Prepara/exporta um Radar semanal ou cria somente um rascunho no Substack."
+    help = "Prepara e exporta um rascunho local do Radar semanal."
 
     def add_arguments(self, parser):
         parser.add_argument(
             "--week-start", type=date.fromisoformat, help="Segunda-feira YYYY-MM-DD"
-        )
-        parser.add_argument(
-            "--check-auth",
-            action="store_true",
-            help="Verifica sessão e acesso a rascunhos, sem escrita.",
-        )
-        parser.add_argument(
-            "--allow-incomplete",
-            action="store_true",
-            help="Permite entrega manual com aviso de cobertura incompleta.",
         )
         parser.add_argument(
             "--start-date",
@@ -48,38 +37,10 @@ class Command(BaseCommand):
             "--refresh", action="store_true", help="Atualiza históricos oficiais antes de preparar."
         )
         parser.add_argument(
-            "--deliver", action="store_true", help="Cria somente rascunho; nunca publica."
-        )
-        parser.add_argument(
-            "--report-id", type=int, help="Repetir/reconciliar entrega de relatório preparado."
-        )
-        parser.add_argument(
-            "--attach-draft-id",
-            type=int,
-            help="Reconciliação manual: vincula um rascunho existente, verificando seu estado.",
+            "--report-id", type=int, help="Consultar um relatório já preparado, sem regenerar."
         )
 
     def handle(self, *args, **options):
-        if options["check_auth"]:
-            client = None
-            try:
-                client = DraftOnlyClient(settings.SUBSTACK_PUBLICATION_URL)
-                client.check_access()
-            except AuthenticationRequiredError as exc:
-                raise CommandError(
-                    "Substack: renovar sessão e verificar acesso à publicação."
-                ) from exc
-            except Exception as exc:
-                raise CommandError(
-                    f"Substack: verificação indisponível ({type(exc).__name__})."
-                ) from exc
-            finally:
-                if client:
-                    client.close()
-            self.stdout.write(
-                "Substack: acesso aos rascunhos verificado; nenhuma escrita executada."
-            )
-            return
         custom_period = options["start_date"] is not None or options["end_date"] is not None
         if custom_period and (options["week_start"] or options["report_id"]):
             raise CommandError(
@@ -87,13 +48,8 @@ class Command(BaseCommand):
             )
         if custom_period and (options["start_date"] is None or options["end_date"] is None):
             raise CommandError("Informar --start-date e --end-date juntos.")
-        if options["dry_run"] and (
-            options["refresh"]
-            or options["deliver"]
-            or options["report_id"]
-            or options["attach_draft_id"]
-        ):
-            raise CommandError("--dry-run não pode coletar, entregar ou reconciliar.")
+        if options["dry_run"] and (options["refresh"] or options["report_id"]):
+            raise CommandError("--dry-run não pode coletar ou consultar relatório salvo.")
         if options["report_id"]:
             if options["week_start"] or options["refresh"]:
                 raise CommandError("--report-id não pode regenerar o relatório.")
@@ -101,19 +57,7 @@ class Command(BaseCommand):
                 report = WeeklyReport.objects.get(pk=options["report_id"])
             except WeeklyReport.DoesNotExist as exc:
                 raise CommandError("Relatório não encontrado.") from exc
-            if options["attach_draft_id"]:
-                if report.status != WeeklyReport.Status.UNCERTAIN:
-                    raise CommandError("Vinculação manual exige entrega incerta.")
-                client = DraftOnlyClient(report.publication_url)
-                try:
-                    client.verify(options["attach_draft_id"])
-                finally:
-                    client.close()
-                report.draft_id = options["attach_draft_id"]
-                report.save(update_fields=["draft_id", "updated_at"])
         else:
-            if options["attach_draft_id"]:
-                raise CommandError("--attach-draft-id exige --report-id.")
             today = timezone.now().astimezone(REPORT_TZ).date()
             if custom_period:
                 start = options["start_date"]
@@ -176,22 +120,8 @@ class Command(BaseCommand):
                     report.save(update_fields=["collection", "updated_at"])
                     complete = coverage_complete(report.collection)
                 report = freeze_report(report.pk, complete)
-        if options["deliver"]:
-            if (
-                not report.is_complete
-                and not options["allow_incomplete"]
-                and report.status != WeeklyReport.Status.DELIVERED
-            ):
-                raise CommandError(
-                    f"Relatório {report.pk}: cobertura diária incompleta. Exportação preservada; --allow-incomplete exige revisão humana. {report.collection.get('discovery', {})}"
-                )
-            report = deliver_report(report.pk)
-            if report.status != WeeklyReport.Status.DELIVERED:
-                raise CommandError(
-                    f"Relatório {report.pk}: {report.get_status_display()}. Exportação preservada no admin."
-                )
         self.stdout.write(
-            f"Relatório {report.pk}: {report.get_status_display()} {report.draft_url}\n"
+            f"Relatório {report.pk}: {report.get_status_display()}\n"
             f"Cobertura das fontes: {report.collection.get('discovery', {})}\n"
             f"{len(report.snapshot)} proposições; coleta "
             f"{'completa' if report.is_complete else 'incompleta'}."

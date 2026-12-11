@@ -4,6 +4,7 @@
 
 **Implementada. Decisão original de 06/10/2026; consolidada em 08/10/2026.**
 A ADR-002 substituiu o refresh semanal como origem rotineira da atualização.
+**Substituída pela [ADR-007](007-local-weekly-drafts.md): a integração externa foi removida; este documento registra o desenho histórico.**
 
 A equipe precisa de um Radar com atividade legislativa oficial para revisão
 editorial. Prepará-lo não pode publicar conteúdo, enviar e-mail ou sobrescrever

@@ -11,7 +11,10 @@ class WeeklyReport(models.Model):
         FAILED = "failed", "Falha na entrega"
         UNCERTAIN = "uncertain", "Reconciliar entrega"
 
-    publication_url = models.URLField(verbose_name="URL da publicação")
+    # Blank identifies local drafts; historical remote reports retain their original URL.
+    publication_url = models.URLField(
+        verbose_name="URL da publicação anterior", blank=True, default=""
+    )
     week_start = models.DateField(verbose_name="Início da semana")
     week_end = models.DateField(
         verbose_name="Fim da semana", help_text="Segunda-feira seguinte, exclusiva."
