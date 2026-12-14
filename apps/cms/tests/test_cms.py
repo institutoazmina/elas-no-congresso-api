@@ -971,6 +971,8 @@ class TestHomePage:
             "ou quando algo de muita importância avança? A gente te avisa!",
             "cta_text": "Saiba mais",
             "cta_url": "/alertas",
+            "terms_label": "Termos de Uso",
+            "terms_url": "",
             "social_links": [
                 {"icon": link.icon, "label": link.label, "url": link.url}
                 for link in FooterSocialLink.objects.all()
@@ -994,6 +996,8 @@ class TestHomePage:
             "text": "Novidades do Congresso.",
             "cta_text": "Acessar",
             "cta_url": "/alertas",
+            "terms_label": "Condições de uso",
+            "terms_url": "https://example.com/termos",
             "social_links-TOTAL_FORMS": len(social_links),
             "social_links-INITIAL_FORMS": len(social_links),
             "social_links-MIN_NUM_FORMS": 0,
@@ -1030,7 +1034,18 @@ class TestHomePage:
         assert response.status_code == 302
         updated = Client().get("/api/v1/cms/footer-alerts").json()
         assert updated["title"] == "Acompanhe os alertas"
+        assert updated["terms_label"] == "Condições de uso"
+        assert updated["terms_url"] == "https://example.com/termos"
         assert updated["social_links"][0]["url"] == ("https://instagram.com/elasnocongresso")
+
+    @pytest.mark.parametrize(
+        "url", ["/termos-de-uso", "http://example.com/termos", "javascript:alert(1)"]
+    )
+    def test_footer_rejeita_endereco_invalido_dos_termos(self, url):
+        page = FooterAlertsPage(terms_url=url)
+        with pytest.raises(ValidationError) as error:
+            page.clean()
+        assert "terms_url" in error.value.message_dict
 
     def test_logo_de_financiador_e_substituido_em_url_estavel(self, settings, tmp_path):
         settings.MEDIA_ROOT = tmp_path

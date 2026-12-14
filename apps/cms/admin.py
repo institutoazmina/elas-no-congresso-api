@@ -487,5 +487,6 @@ class FooterAlertsPageAdmin(CmsPageAdmin):
             "Receba nossos alertas em todo o site",
             {"fields": ["title", "text", "cta_text", "cta_url", "updated_at"]},
         ),
+        ("Termos de uso", {"fields": ["terms_label", "terms_url"]}),
     ]
     inlines = [FooterSocialLinkInline, FooterFunderInline]

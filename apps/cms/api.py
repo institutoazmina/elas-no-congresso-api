@@ -190,6 +190,8 @@ def footer_alerts_page(request, response: HttpResponse):
         "text": page.text,
         "cta_text": page.cta_text,
         "cta_url": page.cta_url,
+        "terms_label": page.terms_label,
+        "terms_url": page.terms_url,
         "social_links": _items(page, "social_links", "icon", "label", "url"),
         "funders": [
             {

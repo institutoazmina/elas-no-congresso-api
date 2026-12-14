@@ -118,6 +118,7 @@ Ambiente:
 - [ ] Conferir a alteração em Alertas, Reportagens, Atividade, IA Feminista e Sobre.
 - [ ] Conferir o botão com URL interna.
 - [ ] Conferir o botão com URL externa.
+- [ ] Confirmar que o link dos termos de uso não aparece sem URL; depois configurar uma URL externa HTTPS e conferir o link entre o logo e as redes sociais em nova aba.
 - [ ] Restaurar o conteúdo desejado ao terminar.
 
 ## Integração e acabamento

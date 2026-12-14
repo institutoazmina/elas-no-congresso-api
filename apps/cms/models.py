@@ -761,6 +761,14 @@ class FooterAlertsPage(CmsPage):
     )
     cta_text = models.CharField("Texto do botão", max_length=80, default="Saiba mais")
     cta_url = models.CharField("Endereço do botão", max_length=500, default="/alertas")
+    terms_label = models.CharField("Rótulo dos termos de uso", max_length=80, default="Termos de Uso")
+    terms_url = models.URLField(
+        "Link dos termos de uso",
+        max_length=500,
+        blank=True,
+        default="",
+        help_text="Use uma URL externa https://. O link só aparece quando preenchido.",
+    )
 
     class Meta:
         verbose_name = "Rodapé: receba nossos alertas"
@@ -775,6 +783,10 @@ class FooterAlertsPage(CmsPage):
             raise ValidationError(
                 {"cta_url": "Use um endereço https:// ou caminho do site (/...)."}
             )
+        if self.terms_url:
+            terms = urlparse(self.terms_url)
+            if terms.scheme != "https" or not terms.netloc:
+                raise ValidationError({"terms_url": "Use uma URL externa https://."})
 
     def __str__(self):
         return "Receba nossos alertas"

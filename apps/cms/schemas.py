@@ -121,5 +121,7 @@ class FooterAlertsPageSchema(Schema):
     text: str
     cta_text: str
     cta_url: str
+    terms_label: str
+    terms_url: str
     social_links: list[FooterSocialLinkSchema]
     funders: list[FooterFunderSchema]
