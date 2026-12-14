@@ -95,7 +95,8 @@ não são editados pelo CMS.
 Em **Rodapé: receba nossos alertas**, edite título, texto, chamada e endereço
 do botão. Em **Termos de uso**, informe o rótulo e uma URL externa `https://`
 para exibir o link abaixo do logo e antes das redes sociais, em nova aba.
-Sem URL o link não aparece. Ao fim do formulário, as listas
+O link já aponta para o PDF do Instituto AzMina por padrão; apague a URL
+para ocultá-lo. Ao fim do formulário, as listas
 de **redes sociais** e **organizações financiadoras** permitem adicionar,
 remover e ordenar links, selecionar seus ícones e substituir logos. Esse bloco
 é compartilhado e a alteração aparece em todo o site.

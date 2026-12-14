@@ -11,7 +11,7 @@ class Migration(migrations.Migration):
             model_name="footeralertspage",
             name="terms_label",
             field=models.CharField(
-                default="Termos de Uso", max_length=80, verbose_name="Rótulo dos termos de uso"
+                default="TERMOS DE USO", max_length=80, verbose_name="Rótulo dos termos de uso"
             ),
         ),
         migrations.AddField(
@@ -19,8 +19,12 @@ class Migration(migrations.Migration):
             name="terms_url",
             field=models.URLField(
                 blank=True,
-                default="",
-                help_text="Use uma URL externa https://. O link só aparece quando preenchido.",
+                default=(
+                    "https://azmina.com.br/wp-content/uploads/2026/12/"
+                    "Termos-de-uso-dos-Sites-Dez-de-2026-Instituto-AzMina-1.pdf"
+                    "?utm_source=elasnocongresso&utm_medium=site&utm_campaign=atualizacao2026"
+                ),
+                help_text="Use uma URL externa https://. Deixe vazio para ocultar o link.",
                 max_length=500,
                 verbose_name="Link dos termos de uso",
             ),

@@ -761,13 +761,17 @@ class FooterAlertsPage(CmsPage):
     )
     cta_text = models.CharField("Texto do botão", max_length=80, default="Saiba mais")
     cta_url = models.CharField("Endereço do botão", max_length=500, default="/alertas")
-    terms_label = models.CharField("Rótulo dos termos de uso", max_length=80, default="Termos de Uso")
+    terms_label = models.CharField("Rótulo dos termos de uso", max_length=80, default="TERMOS DE USO")
     terms_url = models.URLField(
         "Link dos termos de uso",
         max_length=500,
         blank=True,
-        default="",
-        help_text="Use uma URL externa https://. O link só aparece quando preenchido.",
+        default=(
+            "https://azmina.com.br/wp-content/uploads/2026/12/"
+            "Termos-de-uso-dos-Sites-Dez-de-2026-Instituto-AzMina-1.pdf"
+            "?utm_source=elasnocongresso&utm_medium=site&utm_campaign=atualizacao2026"
+        ),
+        help_text="Use uma URL externa https://. Deixe vazio para ocultar o link.",
     )
 
     class Meta:

@@ -971,8 +971,12 @@ class TestHomePage:
             "ou quando algo de muita importância avança? A gente te avisa!",
             "cta_text": "Saiba mais",
             "cta_url": "/alertas",
-            "terms_label": "Termos de Uso",
-            "terms_url": "",
+            "terms_label": "TERMOS DE USO",
+            "terms_url": (
+                "https://azmina.com.br/wp-content/uploads/2026/12/"
+                "Termos-de-uso-dos-Sites-Dez-de-2026-Instituto-AzMina-1.pdf"
+                "?utm_source=elasnocongresso&utm_medium=site&utm_campaign=atualizacao2026"
+            ),
             "social_links": [
                 {"icon": link.icon, "label": link.label, "url": link.url}
                 for link in FooterSocialLink.objects.all()

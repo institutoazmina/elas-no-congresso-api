@@ -127,8 +127,8 @@ O CSV usa `;`, BOM UTF-8, todos os campos entre aspas e 11 colunas em português
 | `GET /cms/footer-alerts` | — | Rodapé global: `{title, text, cta_text, cta_url, terms_label, terms_url, social_links: [{icon, label, url}], funders: [{name, logo_url}]}`; `Cache-Control: no-store` |
 
 Lido pelo build do site ([ADR-006](decisions/006-cms-do-site.md)).
-`terms_url` vem vazio até configurar uma URL externa HTTPS no CMS; nesse caso,
-o link não aparece no rodapé.
+`terms_label` começa como `TERMOS DE USO` e `terms_url` aponta para o PDF
+de termos do Instituto AzMina. Se `terms_url` estiver vazio, o link não aparece.
 As listas de `/cms/feminist-ai` já vêm na ordem editorial. `trend` nas métricas
 é `up`, `down` ou `neutral`; os valores e percentuais são textos prontos para
 exibição. As três imagens incluem `{url, width, height}` e `?v=` na URL. Os

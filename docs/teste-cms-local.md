@@ -118,7 +118,7 @@ Ambiente:
 - [ ] Conferir a alteração em Alertas, Reportagens, Atividade, IA Feminista e Sobre.
 - [ ] Conferir o botão com URL interna.
 - [ ] Conferir o botão com URL externa.
-- [ ] Confirmar que o link dos termos de uso não aparece sem URL; depois configurar uma URL externa HTTPS e conferir o link entre o logo e as redes sociais em nova aba.
+- [ ] Conferir o link padrão de `TERMOS DE USO` para o PDF da AzMina em nova aba; apagar a URL e conferir que o link some; restaurar a URL HTTPS.
 - [ ] Restaurar o conteúdo desejado ao terminar.
 
 ## Integração e acabamento
