@@ -761,6 +761,18 @@ class FooterAlertsPage(CmsPage):
     )
     cta_text = models.CharField("Texto do botão", max_length=80, default="Saiba mais")
     cta_url = models.CharField("Endereço do botão", max_length=500, default="/alertas")
+    terms_label = models.CharField("Rótulo dos termos de uso", max_length=80, default="TERMOS DE USO")
+    terms_url = models.URLField(
+        "Link dos termos de uso",
+        max_length=500,
+        blank=True,
+        default=(
+            "https://azmina.com.br/wp-content/uploads/2026/12/"
+            "Termos-de-uso-dos-Sites-Dez-de-2026-Instituto-AzMina-1.pdf"
+            "?utm_source=elasnocongresso&utm_medium=site&utm_campaign=atualizacao2026"
+        ),
+        help_text="Use uma URL externa https://. Deixe vazio para ocultar o link.",
+    )
 
     class Meta:
         verbose_name = "Rodapé: receba nossos alertas"
@@ -775,6 +787,10 @@ class FooterAlertsPage(CmsPage):
             raise ValidationError(
                 {"cta_url": "Use um endereço https:// ou caminho do site (/...)."}
             )
+        if self.terms_url:
+            terms = urlparse(self.terms_url)
+            if terms.scheme != "https" or not terms.netloc:
+                raise ValidationError({"terms_url": "Use uma URL externa https://."})
 
     def __str__(self):
         return "Receba nossos alertas"
