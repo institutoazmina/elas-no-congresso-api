@@ -77,7 +77,8 @@ esse teto. Transformers 5.10.0 foi retirado pelos mantenedores; o pin usa
 Transformers continuam explícitos, e o índice CPU permanece obrigatório em
 Linux x86_64. O lock universal também atualiza cuda-toolkit e Triton exigidos
 pelo PyTorch em outras plataformas; eles não são instalados no Linux x86_64.
-Django fica restrito à série LTS 5.2 (`>=5.2.18,<5.3`).
+Django fica restrito à série LTS 5.2 (`>=5.2.20,<5.3`), incluindo as
+correções de segurança publicadas em dezembro de 2026.
 
 O baseline de inferência anterior às correções não foi regenerado nem teve
 suas tolerâncias ampliadas. PDF/OCR, HTTP, autenticação, e-mail e os dois
